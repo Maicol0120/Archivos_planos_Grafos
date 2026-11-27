@@ -3,7 +3,7 @@
   "profiles": {
     "Backend": {
       "commandName": "Project",
-      "commandLineArgs": "\"..\\city.txt\" \"..\\packages.txt\" D"
+      "commandLineArgs": "\"C:\\Repository\\Archivos planos & Grafos\\city.txt\" \"C:\\Repository\\Archivos planos & Grafos\\packages.txt\" D"
     }
   }
 }

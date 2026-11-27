@@ -1,33 +1,35 @@
-# Archivos planos y grafos - delivery routes
+# Taller: Archivos planos y grafos
 
-Console application in C#/.NET that loads a directed weighted city map and package pickup/delivery tasks. Dijkstra computes shortest paths; a heuristic orders the stops.
+Aplicación de consola en C#/.NET que carga el mapa de la ciudad y las tareas de recogida y entrega. Usa un grafo dirigido ponderado y Dijkstra para calcular caminos mínimos, y una heurística para ordenar las paradas.
 
-## Run
+## Cómo ejecutar
 
-From this folder:
+Abre CMD en esta carpeta o navega hasta ella:
 
-```powershell
-dotnet run --project .\Backend\Backend.csproj -- .\city.txt .\packages.txt D
+```cmd
+cd /d "C:\Repository\Archivos planos & Grafos"
+dotnet run --project ".\Backend\Backend.csproj" -- ".\city.txt" ".\packages.txt" D
 ```
 
-Small example from the assignment:
+El programa también se puede ejecutar sin argumentos; pedirá la ruta de `city.txt`, la ruta de `packages.txt` y la ubicación inicial. Para el caso pequeño del enunciado:
 
-```powershell
-dotnet run --project .\Backend\Backend.csproj -- .\city_mini.txt .\packages_mini.txt A
+```cmd
+dotnet run --project ".\Backend\Backend.csproj" -- ".\city_mini.txt" ".\packages_mini.txt" A
 ```
 
-With no arguments, the program prompts for the two file paths and the starting location.
+La salida aparece en la consola y el resultado completo del caso principal está guardado en `salida.txt`. En Visual Studio, selecciona el perfil `Backend` y presiona **F5**: el perfil ya incluye los dos archivos y el inicio en `D`.
 
-## Strategy
+## Estrategia
 
-The loader represents streets as directed edges. `TwoWay` adds one edge in each direction; `OneWay` adds only the specified direction. Dijkstra runs from the starting point and each location with a task. The initial route greedily selects a nearby available action, where a delivery becomes available only after its pickup. The program then tries pair relocation and precedence-preserving single-stop moves. It repeats the process with randomized greedy starts and keeps the shortest route found. This is a heuristic and does not guarantee the global optimum; checking every valid order for 30 packages is computationally infeasible.
+Cada calle `TwoWay` se carga como dos aristas dirigidas y cada calle `OneWay` como una sola arista en el sentido permitido. Dijkstra se ejecuta desde la ubicación inicial y desde cada punto que tiene tareas; las distancias y caminos resultantes se reutilizan para evaluar las rutas.
 
-The program validates file formats, duplicate streets and tasks, actions, package IDs, locations, and reachability. It prints each stop, the street-by-street path, and the total distance.
+La ruta inicial se construye eligiendo una tarea disponible cercana. Una entrega solo queda disponible después de recoger el paquete. Después, el programa intenta reubicar pares de recogida y entrega y mover paradas individuales, respetando la precedencia. Se prueban varias rutas iniciales, incluidas algunas aleatorias con semilla fija, y se conserva la de menor distancia encontrada. Es una heurística: no garantiza el óptimo global. Probar todas las órdenes posibles para 30 paquetes no es viable por su crecimiento combinatorio.
 
-## Small example output
+El cargador valida el formato de las líneas, las calles repetidas, acciones y paquetes duplicados o incompletos, ubicaciones desconocidas y alcanzabilidad. La salida detalla las paradas, los paquetes que se recogen o entregan, el camino entre ubicaciones y la distancia total.
 
-```text
-Starting location: A
+## Salida del caso pequeño
+
+```textStarting location: A
 Packages: 3 Locations: 7 Streets: 7 (1 one-way)
 1. Go from A to C (400 m): pick up package 1.
 Path: A -> B -> C
@@ -43,110 +45,106 @@ All packages have been picked up and delivered.
 Total distance: 2,44 km
 ```
 
-## Full input output (starting at D)
+## Salida completa del caso principal (inicio en D)
 
 ```text
 Starting location: D
 Packages: 30 Locations: 100 Streets: 142 (30 one-way)
-1. Go from D to BE (620 m): pick up package 7.
-Path: D -> BT -> BE
-2. Go from BE to AR (1110 m): pick up package 20.
-Path: BE -> BT -> P -> CB -> AD -> AR
-3. Go from AR to BB (150 m): pick up package 16.
-Path: AR -> BB
-4. Go from BB to AJ (400 m): pick up package 23 and pick up package 26.
-Path: BB -> AJ
-5. Go from AJ to D (1660 m): pick up package 18.
-Path: AJ -> BB -> AR -> AD -> CB -> P -> BT -> D
-6. Go from D to X (440 m): pick up package 12.
+1. Go from D to X (440 m): pick up package 12.
 Path: D -> E -> X
-7. Go from X to AP (540 m): pick up package 5.
-Path: X -> B -> AP
-8. Go from AP to AQ (550 m): pick up package 9.
-Path: AP -> AT -> AQ
-9. Go from AQ to CR (770 m): deliver package 20.
-Path: AQ -> BS -> CT -> CR
-10. Go from CR to CH (680 m): pick up package 10.
-Path: CR -> BO -> CJ -> CH
-11. Go from CH to CS (770 m): pick up package 19.
-Path: CH -> CJ -> CT -> BS -> CS
-12. Go from CS to AE (400 m): deliver package 26.
-Path: CS -> AE
-13. Go from AE to AM (760 m): pick up package 30.
-Path: AE -> AP -> AM
-14. Go from AM to BU (350 m): pick up package 8.
+2. Go from X to BE (490 m): pick up package 7.
+Path: X -> E -> BE
+3. Go from BE to D (620 m): pick up package 18.
+Path: BE -> BT -> D
+4. Go from D to AA (640 m): deliver package 12.
+Path: D -> Z -> AA
+5. Go from AA to Q (1450 m): pick up package 22 and pick up package 29.
+Path: AA -> Z -> CI -> BJ -> Q
+6. Go from Q to BI (1310 m): pick up package 13.
+Path: Q -> BY -> O -> I -> BI
+7. Go from BI to AP (2200 m): pick up package 5.
+Path: BI -> CO -> AZ -> V -> O -> I -> BG -> BA -> AG -> BF -> X -> B -> AP
+8. Go from AP to AT (350 m): pick up package 27.
+Path: AP -> AT
+9. Go from AT to AX (370 m): pick up package 17.
+Path: AT -> AQ -> AX
+10. Go from AX to AQ (170 m): pick up package 9.
+Path: AX -> AQ
+11. Go from AQ to CH (710 m): pick up package 10.
+Path: AQ -> BS -> CT -> CJ -> CH
+12. Go from CH to BS (460 m): pick up package 25.
+Path: CH -> CJ -> CT -> BS
+13. Go from BS to CS (310 m): pick up package 19.
+Path: BS -> CS
+14. Go from CS to AP (770 m): deliver package 22.
+Path: CS -> AE -> AP
+15. Go from AP to AM (390 m): pick up package 30.
+Path: AP -> AM
+16. Go from AM to BU (350 m): pick up package 8 and pick up package 28.
 Path: AM -> BU
-15. Go from BU to CN (430 m): pick up package 1 and pick up package 2 and pick up package 3.
+17. Go from BU to CN (430 m): pick up package 1 and pick up package 2 and pick up package 3.
 Path: BU -> CN
-16. Go from CN to BU (430 m): pick up package 28.
-Path: CN -> BU
-17. Go from BU to BF (790 m): deliver package 18 and deliver package 23.
-Path: BU -> AU -> AG -> BF
-18. Go from BF to Q (1010 m): pick up package 22 and pick up package 29.
-Path: BF -> AG -> BA -> BG -> BY -> Q
-19. Go from Q to BY (390 m): deliver package 16.
-Path: Q -> BY
-20. Go from BY to BI (920 m): pick up package 13.
-Path: BY -> O -> I -> BI
-21. Go from BI to AI (1760 m): pick up package 24.
-Path: BI -> CO -> AZ -> V -> O -> I -> AF -> H -> AI
-22. Go from AI to AO (170 m): deliver package 3 and pick up package 11.
-Path: AI -> AO
-23. Go from AO to BM (720 m): deliver package 2 and deliver package 10.
-Path: AO -> AI -> AS -> BM
-24. Go from BM to BN (1600 m): deliver package 7.
+18. Go from CN to AO (1330 m): deliver package 3 and pick up package 11.
+Path: CN -> BU -> BC -> A -> AO
+19. Go from AO to AI (170 m): pick up package 24.
+Path: AO -> AI
+20. Go from AI to BM (550 m): deliver package 2 and deliver package 10.
+Path: AI -> AS -> BM
+21. Go from BM to BN (1600 m): deliver package 7.
 Path: BM -> AS -> CG -> AV -> Y -> BN
-25. Go from BN to CL (450 m): pick up package 14.
-Path: BN -> CL
-26. Go from CL to R (360 m): pick up package 6 and pick up package 21.
-Path: CL -> R
-27. Go from R to BW (630 m): deliver package 30.
-Path: R -> CL -> BW
-28. Go from BW to AX (1440 m): pick up package 17.
-Path: BW -> N -> K -> S -> AK -> AX
-29. Go from AX to BV (630 m): deliver package 19.
-Path: AX -> F -> BV
-30. Go from BV to AB (470 m): pick up package 4.
-Path: BV -> AB
-31. Go from AB to AP (1760 m): deliver package 11.
-Path: AB -> BV -> F -> AX -> AK -> AM -> AP
-32. Go from AP to AT (350 m): pick up package 27.
-Path: AP -> AT
-33. Go from AT to AQ (200 m): deliver package 6.
-Path: AT -> AQ
-34. Go from AQ to BS (250 m): pick up package 25.
-Path: AQ -> BS
-35. Go from BS to CT (100 m): deliver package 4.
-Path: BS -> CT
-36. Go from CT to CU (1140 m): pick up package 15.
-Path: CT -> BK -> CV -> BX -> CU
-37. Go from CU to CV (360 m): deliver package 28.
-Path: CU -> CV
-38. Go from CV to M (700 m): deliver package 1.
-Path: CV -> W -> CM -> M
-39. Go from M to AP (800 m): deliver package 22.
-Path: M -> CM -> AE -> AP
-40. Go from AP to AT (350 m): deliver package 14 and deliver package 15.
-Path: AP -> AT
-41. Go from AT to T (1890 m): deliver package 24 and deliver package 27.
-Path: AT -> AP -> AE -> CM -> W -> CF -> T
-42. Go from T to BE (440 m): deliver package 21.
-Path: T -> BE
-43. Go from BE to AC (820 m): deliver package 17.
-Path: BE -> E -> X -> AC
-44. Go from AC to CD (130 m): deliver package 25.
-Path: AC -> CD
-45. Go from CD to AA (1000 m): deliver package 12.
-Path: CD -> CK -> CI -> Z -> AA
-46. Go from AA to CP (1030 m): deliver package 9.
-Path: AA -> Z -> CA -> BT -> CP
-47. Go from CP to AD (670 m): deliver package 5 and deliver package 13.
+22. Go from BN to R (810 m): pick up package 6 and pick up package 21.
+Path: BN -> CL -> R
+23. Go from R to CL (360 m): pick up package 14.
+Path: R -> CL
+24. Go from CL to BW (270 m): deliver package 30.
+Path: CL -> BW
+25. Go from BW to BF (2400 m): deliver package 18.
+Path: BW -> N -> K -> S -> BP -> BC -> BU -> AU -> AG -> BF
+26. Go from BF to CP (1120 m): deliver package 9.
+Path: BF -> X -> E -> D -> BT -> CP
+27. Go from CP to AD (670 m): deliver package 5 and deliver package 13.
 Path: CP -> BT -> P -> CB -> AD
-48. Go from AD to AR (280 m): deliver package 8.
+28. Go from AD to AR (280 m): deliver package 8 and pick up package 20.
 Path: AD -> AR
-49. Go from AR to AJ (550 m): deliver package 29.
-Path: AR -> BB -> AJ
+29. Go from AR to BB (150 m): pick up package 16.
+Path: AR -> BB
+30. Go from BB to AJ (400 m): deliver package 29 and pick up package 23 and pick up package 26.
+Path: BB -> AJ
+31. Go from AJ to BE (1660 m): deliver package 21.
+Path: AJ -> BB -> AR -> AD -> CB -> P -> BT -> BE
+32. Go from BE to T (440 m): deliver package 24 and deliver package 27.
+Path: BE -> T
+33. Go from T to AC (1260 m): deliver package 17.
+Path: T -> BE -> E -> X -> AC
+34. Go from AC to CD (130 m): deliver package 25.
+Path: AC -> CD
+35. Go from CD to BY (810 m): deliver package 16.
+Path: CD -> BA -> BG -> BY
+36. Go from BY to BF (1170 m): deliver package 23.
+Path: BY -> O -> I -> BG -> BA -> AG -> BF
+37. Go from BF to AP (760 m): deliver package 11.
+Path: BF -> X -> B -> AP
+38. Go from AP to CV (1120 m): deliver package 28.
+Path: AP -> AE -> CM -> W -> CV
+39. Go from CV to CU (540 m): pick up package 15.
+Path: CV -> BX -> CU
+40. Go from CU to M (1060 m): deliver package 1.
+Path: CU -> CV -> W -> CM -> M
+41. Go from M to AE (430 m): deliver package 26.
+Path: M -> CM -> AE
+42. Go from AE to AT (720 m): deliver package 14 and deliver package 15.
+Path: AE -> AP -> AT
+43. Go from AT to AQ (200 m): deliver package 6.
+Path: AT -> AQ
+44. Go from AQ to BV (800 m): deliver package 19.
+Path: AQ -> AX -> F -> BV
+45. Go from BV to AB (470 m): pick up package 4.
+Path: BV -> AB
+46. Go from AB to CT (1620 m): deliver package 4.
+Path: AB -> BV -> F -> AX -> AQ -> BS -> CT
+47. Go from CT to CR (420 m): deliver package 20.
+Path: CT -> CR
 All packages have been picked up and delivered.
-Total distance: 34,22 km
+Total distance: 35,18 km
 ```
 

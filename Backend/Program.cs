@@ -112,7 +112,7 @@ sealed class Planner
         Prepare();
         if (packages.Count <= 7) return ExactSmall();
         List<Stop>? bestRoute = null; long bestCost = long.MaxValue;
-        for (int attempt = 0; attempt < 24; attempt++)
+        for (int attempt = 0; attempt < 80; attempt++)
         {
             var initial = attempt < 5 ? Greedy(attempt > 0) : RandomValidRoute();
             var candidate = Improve(initial); long cost = Cost(candidate);
@@ -221,7 +221,7 @@ sealed class Planner
             var options = packages.Where(p => !picked.Contains(p.Id) || !delivered.Contains(p.Id))
                 .Select(p => picked.Contains(p.Id) ? new Stop(p.Delivery, false, p.Id) : new Stop(p.Pickup, true, p.Id)).ToList();
             // Bias choices toward nearby stops while retaining enough variation to explore different route orders.
-            options = options.OrderBy(x => distances[at][x.Location] + random.Next(0, 1801)).ToList();
+            options = options.OrderBy(x => distances[at][x.Location] + random.Next(0, 4001)).ToList();
             var next = options[0]; route.Add(next); at = next.Location;
             if (next.Pickup) picked.Add(next.PackageId); else delivered.Add(next.PackageId);
         }

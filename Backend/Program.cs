@@ -112,7 +112,7 @@ sealed class Planner
         Prepare();
         if (packages.Count <= 7) return ExactSmall();
         List<Stop>? bestRoute = null; long bestCost = long.MaxValue;
-        for (int attempt = 0; attempt < 60; attempt++)
+        for (int attempt = 0; attempt < 24; attempt++)
         {
             var initial = attempt < 5 ? Greedy(attempt > 0) : RandomValidRoute();
             var candidate = Improve(initial); long cost = Cost(candidate);
